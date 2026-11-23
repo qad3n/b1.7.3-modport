@@ -33,4 +33,5 @@ No game or mod assets are included. They come from jars you own.
 
 ## License
 
-Non-commercial, see [LICENSE](LICENSE).
+Licensed under either of [Apache License, Version 2.0](LICENSE-APACHE) or [MIT license](LICENSE-MIT) at your
+option.
