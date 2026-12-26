@@ -14,7 +14,6 @@ source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
 home="${MODTEST_HOME:-$game/target/modtest}"
 
-# newest log that holds the registry report of the mod
 reportLog()
 {
     local modid="$1" log
@@ -28,7 +27,6 @@ reportLog()
     fail "no registry report of $modid in a test log: run T/test.sh deploy on the port first"
 }
 
-# report rows of one mod as "kind name rest", the last report in the log
 reportRows()
 {
     local modid="$1" log
@@ -62,7 +60,6 @@ lower()
     tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/ /g; s/^ +| +$//g' | sort -u
 }
 
-# display names the source gives its blocks, items and entities
 sourceNames()
 {
     {
@@ -72,7 +69,6 @@ sourceNames()
     } | tr -d '\r' | lower
 }
 
-# every name the port shows: registered spec names, registry paths and its lang rows, built or converted
 portNames()
 {
     {
@@ -118,7 +114,6 @@ recipes()
     echo "list the port's rows: coverage.sh registry $modid recipe"
 }
 
-# gameplay methods a block, item or entity class overrides, by MCP name and 1.7.10 SRG name
 readonly METHODS='onItemUse(First)?|onItemRightClick|hitEntity|onBlockDestroyed|onPlayerStoppedUsing|onUsingTick|onEaten|onFoodEaten|saddleEntity|itemInteractionForEntity|onLeftClickEntity|onCreated|onBlockStartBreak|onArmorTick|onBlockActivated|blockActivated|updateTick|randomDisplayTick|onNeighborBlockChange|onEntityCollidedWithBlock|onEntityWalking|onBlockAdded|onBlockRemoval|breakBlock|onBlockPlacedBy|onBlockClicked|harvestBlock|onFallenUpon|interact|attackEntityFrom|onDeath|dropFewItems|onStruckByLightning|func_77648_a|func_77659_a|func_77644_a|func_77654_b|func_77663_a|func_111207_a|func_150894_a|func_77615_a|func_77622_d|func_149727_a|func_149674_a|func_149734_b|func_149695_a|func_149670_a|func_149724_b|func_149726_b|func_149749_a|func_149689_a|func_149699_a|func_149636_a|func_149746_a|func_70085_c|func_70097_a|func_70645_a|func_70628_a|func_70077_a'
 readonly BASEMOD='OnTickInGame|OnTickInGUI|GenerateSurface|GenerateNether|AddFuel|TakenFromCrafting|TakenFromFurnace|OnItemPickup|KeyboardEvent|HandleGUI|HandlePacket|DispenseEntity|RegisterAnimation'
 

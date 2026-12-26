@@ -29,7 +29,6 @@ sdkIndex()
         | grep -vE ' fn overridden\(' || true
 }
 
-# every protocol source, the abi is one file in old SDKs and a folder of files since API 2.0
 protocolFiles()
 {
     find "$protocol" -name '*.rs' | sort

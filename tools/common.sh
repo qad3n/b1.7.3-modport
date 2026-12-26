@@ -1,14 +1,11 @@
-# shared paths and helpers, sourced by every kit script
 # shellcheck shell=bash
 
 kitTools="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# workspace above this repo unless B173_ROOT is set
 root="${B173_ROOT:-$(cd "$kitTools/../.." && pwd)}"
 game="$root/b1.7.3_rewrite"
 sdk="$game/vendor/b1.7.3-modding-sdk"
 ports="$root/ports"
 
-# windows runs the kit in git bash, where native binaries carry .exe
 case "$(uname -s)" in
     MINGW* | MSYS* | CYGWIN*) windows=true; exe=".exe" ;;
     *) windows=false; exe="" ;;
@@ -40,7 +37,6 @@ sha256()
     if command -v sha256sum > /dev/null; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi
 }
 
-# VINEFLOWER, then the decompile pipeline's copy, then a verified download into the user cache
 vineflowerJar()
 {
     local local="$root/b1.7.3_decomp/tools/bin/vineflower-$VINEFLOWER_VERSION.jar"
@@ -57,7 +53,7 @@ vineflowerJar()
     echo "$cached"
 }
 
-# python 3 by any platform name except the windows store stub
+# skips the windows store stub
 runPython()
 {
     local candidate
@@ -70,7 +66,7 @@ runPython()
     fail "python 3.8 or newer not found"
 }
 
-# the launcher's data folder, as the rewrite launcher picks it per platform
+# matches the rewrite launcher data folder
 launcherData()
 {
     if $windows; then
@@ -87,7 +83,6 @@ unzipTo()
     runPython -m zipfile -e "$1" "$2"
 }
 
-# cargo-b173 from PATH, else the SDK build, building it on first use
 cargoB173()
 {
     if command -v cargo-b173 > /dev/null; then

@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# creates ports/<modid> from a mod jar: manifests, assets.toml recipe, git repo, Vineflower decompile, content inventory
-#   new_port.sh <modid> <mod.jar> [display name] [more archives of the same mod...]
-# the first archive is the one the assets.toml recipe pins, decompile.sh merges and remaps them all
 set -euo pipefail
 
 modid="${1:?modid}"
@@ -11,7 +8,6 @@ name="${3:-$modid}"
 port="$ports/$modid"
 
 [[ -e "$port" ]] && fail "$port exists"
-# ports inside a git work tree means a monorepo that already ignores build output
 monorepo=false
 [[ -d "$ports" ]] && git -C "$ports" rev-parse --is-inside-work-tree > /dev/null 2>&1 && monorepo=true
 mkdir -p "$port/src" "$port/tools" "$port/reference/src"
@@ -74,7 +70,6 @@ fn register(_ctx: &mut RegisterCtx) -> Result<()>
 }
 EOF
 
-# a monorepo already ignores build output and reference/
 $monorepo || printf 'target/\nreference/\nCargo.lock\n' > .gitignore
 cat > rustfmt.toml <<'EOF'
 edition = "2024"

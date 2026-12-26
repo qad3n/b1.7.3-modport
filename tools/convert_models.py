@@ -1,15 +1,3 @@
-"""Convert decompiled Minecraft 1.x ModelBase classes into Rust EntityModelSpec builders for the b173 mod loader.
-
-Reads the constructor of each model class: ModelRenderer creation, addBox, setRotationPoint, setTextureSize,
-setTextureOffset, mirror, rotation and pivot assignments, addChild. Understands SRG names (1.7.10 jars) and MCP names.
-Animation code is not converted, port setRotationAngles and render by hand into the entity's pose callback.
-
-    python3 -I convert_models.py --out models.rs Model.java [Other.java ...] [--arg Model.scale=0.0]
-
-Each class becomes `pub mod <snake name>` with one u16 const per part and `pub fn model() -> EntityModelSpec`.
-The output expects `fn part(...)` and `fn cuboid(...)` from the mod's own models module (see templates below).
-"""
-
 import argparse
 import math
 import re
@@ -19,7 +7,6 @@ import sys
 import types
 from pathlib import Path
 
-# SRG name to meaning for the calls and fields models use
 CALLS = {
     "func_78790_a": "addBox",
     "func_78789_a": "addBox",
@@ -52,7 +39,7 @@ FIELDS = {
 }
 TEXTURE_FIELDS = {"field_78090_t": 0, "textureWidth": 0, "field_78089_u": 1, "textureHeight": 1}
 
-# parts ModelBiped and ModelQuadruped create before a subclass constructor runs, 1.7.10 values
+# 1.7.10 ModelBiped parts
 BIPED = [
     ("field_78116_c", "head", (0, 0), [((-4, -8, -4), (8, 8, 8))], (0, 0, 0)),
     ("field_78114_d", "headwear", (32, 0), [((-4, -8, -4), (8, 8, 8))], (0, 0, 0)),
@@ -64,7 +51,7 @@ BIPED = [
 ]
 BIPED_MIRRORED = {"field_78113_g", "field_78124_i"}
 
-# ModelQuadruped(height, scale): field, name, uv, box origin and size as functions of height, pivot
+# 1.7.10 ModelQuadruped parts
 def quadruped(height):
     return [
         ("field_78150_a", "head", (0, 0), (-4, -4, -8), (8, 8, 8), (0, 18 - height, -6)),
@@ -93,7 +80,7 @@ class Part:
 
 
 def snake(name):
-    # FooModel and ModelFoo both name foo, a run of capitals stays one word, ModelTFBoar is tf_boar
+    # ModelTFBoar becomes tf_boar
     name = re.sub(r"^Model(?=[A-Z])|Model$", "", name)
     return re.sub(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", "_", name).lower()
 
@@ -101,7 +88,7 @@ def snake(name):
 class Converter:
     def __init__(self, cls, args):
         self.cls = cls
-        # a model's own java.util.Random, seeded so the converted texture offsets stay the same run to run
+        # fixed seed per class
         seeded = random.Random(cls)
         self.env = {"Math": math, "PI": math.pi, "true": True, "false": False, "rand": types.SimpleNamespace(nextInt=seeded.randrange)}
         self.env.update(args)
@@ -120,7 +107,6 @@ class Converter:
         text = text.replace("Math.PI", "math.pi").replace("(float) Math.PI", "math.pi").replace("this.", "")
         text = re.sub(r"\bMathHelper\.func_76126_a\b|\bMathHelper\.sin\b", "math.sin", text)
         text = re.sub(r"\bMathHelper\.func_76134_b\b|\bMathHelper\.cos\b", "math.cos", text)
-        # a Java ternary, cond ? a : b, as a Python conditional expression
         ternary = re.match(r"^(.+?)\?(.+?):(.+)$", text)
         if ternary:
             text = f"({ternary.group(2)}) if ({condition(ternary.group(1))}) else ({ternary.group(3)})"
@@ -137,7 +123,7 @@ class Converter:
         return self.parts[ref]
 
     def new(self, field, uv, name=None):
-        # a field assigned again replaces its part in place, keeping the friendly name a base class gave it
+        # reassigned fields keep their base name
         existing = self.parts.get(field)
         part = Part(name or (existing.name if existing else field), uv, self.texture)
         self.parts[field] = part
@@ -145,7 +131,7 @@ class Converter:
             self.order.append(field)
 
     def expand(self, ref):
-        # this.makePart(a, b) runs the helper's body with fresh names for its locals and gives back the part it returns
+        # inlines helper calls with fresh local names
         call = re.match(r"\s*(?:this\.)?(\w+)\((.*)\)\s*$", ref)
         if not call or call.group(1) not in self.helpers:
             return ref
@@ -200,7 +186,7 @@ class Converter:
                 part.pivot = list(map(float, pivot))
 
     def indexed(self, line):
-        # thorn[i] becomes thorn_3 with the loop variable's current value
+        # thorn[i] becomes thorn_3
         return re.sub(r"(\w+)\[([^\]]+)\]", lambda m: f"{m.group(1)}_{int(self.value(m.group(2)))}", line)
 
     def run(self, statements):
@@ -275,7 +261,6 @@ class Converter:
             self.named[offset.group(1)] = [int(self.value(offset.group(2))), int(self.value(offset.group(3)))]
             return
         create = re.match(r"(?:this\.)?(\w+)\s*=\s*new ModelRenderer\((.*)\)$", line)
-        # 1.x passes the model first, beta's ModelRenderer takes only the texture offset
         created = [arg for arg in split(create.group(2)) if arg.strip() != "this"] if create else None
         if create and created is not None and len(created) in (0, 2):
             uv = (int(self.value(created[0])), int(self.value(created[1]))) if created else (0, 0)
@@ -285,7 +270,6 @@ class Converter:
         if alias and alias.group(2) in self.parts:
             self.aliases[alias.group(1)] = alias.group(2)
             return
-        # a plain field the constructor sets, kept as a value later statements may read
         field = re.match(r"(?:this\.)?(\w+)\s*=\s*([^=].*)$", line)
         if field and field.group(1) not in self.parts and "new " not in field.group(2):
             try:
@@ -344,7 +328,6 @@ class Converter:
 
 
 def initialized(initializer):
-    # name = new ModelRenderer(this, u, v).setTextureOffset(...).addBox(...) as the creation and then each call
     created = re.match(r"(\w+) = (new ModelRenderer\((?:[^()]|\([^()]*\))*\))(.*)$", initializer)
     if not created:
         return [initializer]
@@ -354,7 +337,6 @@ def initialized(initializer):
 
 
 def chained(line):
-    # part.setTextureOffset(u, v).addBox(...) as one call per statement on the same part, the builder returns itself
     head = re.match(r"((?:this\.)?[\w.]+?)\.(\w+)\(", line)
     if not head or not CALLS.get(head.group(2)):
         return None
@@ -397,13 +379,12 @@ def split(args):
 
 
 def indent(source, match):
-    # member indent since vineflower defaults to three spaces and the kit uses four
+    # vineflower defaults to three spaces
     lineStart = source.rfind("\n", 0, match.start()) + 1
     return source[lineStart:match.start()]
 
 
 def method(source, name):
-    # the parameters and statements of a helper that builds and returns a part
     found = re.search(r"ModelRenderer " + name + r"\(([^)]*)\)\s*\{", source)
     start = found.end()
     depth, index = 1, start
@@ -422,10 +403,9 @@ def method(source, name):
 
 
 def constructor(source, cls):
-    # the constructor doing the work, a this(...) delegate is skipped for the overload it calls
+    # picks the overload with the most statements
     matches = list(re.finditer(r"public " + cls + r"\(([^)]*)\)\s*\{", source))
     if not matches:
-        # the implicit constructor, only the super constructor and the field initializers run
         return [], []
     match = max(matches, key=lambda found: source.count(";", found.end(), source.find("\n" + indent(source, found) + "}", found.end())))
     start = match.end()
@@ -461,7 +441,7 @@ def emit(converter, out):
     seen = {}
     for index, field in enumerate(converter.order):
         const = re.sub(r'(?<!^)(?=[A-Z])', '_', converter.parts[field].name).upper()
-        # a subclass field named like a base class part, ModelTFMinoshroom's body beside the biped body
+        # subclass field named like a base part
         seen[const] = seen.get(const, 0) + 1
         if seen[const] > 1:
             const = f"{const}_{seen[const]}"
@@ -515,7 +495,6 @@ def main():
     converters = {}
 
     def convert(cls):
-        # a model extending another one given here starts from that model's parts, as its super constructor ran first
         if cls in converters:
             return converters[cls]
         source = sources[cls]
@@ -532,7 +511,6 @@ def main():
             converter.base("biped", split(superCall[len("super("):superCall.rindex(")")]) if superCall else [])
         elif parent == "ModelQuadruped" and superCall:
             converter.base("quadruped", split(superCall[len("super("):superCall.rindex(")")]))
-        # ModelRenderer[] fields sized at declaration, so loops over name.length know their count
         for array, length in re.findall(r"ModelRenderer\[\]\s+(\w+)\s*=\s*new ModelRenderer\[(\d+)\]", source):
             converter.env[array] = types.SimpleNamespace(length=int(length))
         for initializer in re.findall(r"^[ \t]+(?:public |private |protected )?ModelRenderer (\w+ = new ModelRenderer\([^;]*);", source, re.M):

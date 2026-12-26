@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# lists code in a port that bypasses the loader's name, tag, state and registry systems
-#   audit.sh <port folder>      one block per rule with file:line hits, exit 1 when anything is found
 set -euo pipefail
 
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
@@ -11,7 +9,7 @@ src="$(absPath "$1")/src"
 
 found=0
 
-# rule name, then an extended regex matched against every Rust line, air checks against 0 are fine
+# label then regex per Rust line
 rules=(
     "numeric id lookups, use world.is, blockIs or ItemRef::is"
     'resolve\(RegistryKind::(Block|Item)|Blocks\.id\(|Items\.get\([^)]*\)[^;]*\.id\(\)|\b(block|item)Id\(|ids::(block|item)\('

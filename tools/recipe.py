@@ -21,7 +21,6 @@ import zipfile
 from collections import Counter
 from pathlib import Path
 
-# jar texture folders across versions -> port folders, anything else keeps its path
 FOLDERS = [
     ("textures/blocks/", "textures/block/"),
     ("textures/block/", "textures/block/"),
@@ -37,7 +36,7 @@ LANG_FILES = ("lang/en_US.lang", "lang/en_us.lang", "lang/en_us.json")
 LEGACY_NAME = re.compile(r"^(tile|item|entity)\.(?:[a-z0-9_]+[.:])?([a-z0-9_.]+)\.name$")
 MODERN_NAME = re.compile(r"^(block|item|entity)\.([a-z0-9_]+)\.[a-z0-9_.]+$")
 MODERN_KIND = {"block": "tile", "item": "item", "entity": "entity"}
-# png width sits right after the signature and the IHDR length and tag
+# width follows the IHDR length and tag
 PNG_WIDTH = struct.Struct(">I")
 PNG_WIDTH_OFFSET = 16
 GRID = 16
@@ -60,7 +59,6 @@ def target(rest: str) -> str:
     return rest
 
 
-# mapped folder a file sits in, else its second level folder, or the file itself when it sits higher
 def group(rest: str) -> str:
     for source, _ in FOLDERS:
         if rest.startswith(source):
@@ -93,7 +91,7 @@ def langKeys(jar: zipfile.ZipFile, path: str) -> list[str]:
     return [line.split("=", 1)[0].strip() for line in text.splitlines() if "=" in line and not line.startswith("#")]
 
 
-# first matching rule wins, so exact legacy keys come first and the modid prefix catches the rest
+# first matching rule wins
 def lang(jar: zipfile.ZipFile, names: list[str], prefix: str, modid: str) -> list[str]:
     path = next((prefix + file for file in LANG_FILES if prefix + file in names), None)
     if path is None:

@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# checks a workspace for everything the kit needs and prints the command that fixes each gap
-#   doctor.sh
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 

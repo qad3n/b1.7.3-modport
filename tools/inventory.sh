@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# lists what a decompiled mod registers, grouped by kind, covering 1.2 to 1.21 Forge, Fabric and ModLoader idioms
-#   inventory.sh <decompiled source dir>
 set -euo pipefail
 
 src="${1:?decompiled source dir}"
@@ -24,7 +22,6 @@ named()
     printf '== %s (%s)\n%s\n' "$title" "$(wc -l <<< "$hits")" "$hits"
 }
 
-# "name Class" rows from register helpers, as register("zanite", new ItemZanite()) or BLOCKS.register("x", () -> new Block
 registered='register[A-Za-z]*\("[a-z0-9_]+", *(\(\) *-> *)?new [A-Z][A-Za-z0-9_]*'
 toRow='s/^[^"]*"([^"]+)".*new ([A-Za-z0-9_]+)$/\1 \2/'
 named "blocks" "$registered" "$toRow" ' Block'

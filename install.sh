@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# links the kit into a beta 1.7.3 workspace: the skill into .claude/skills/modport and the tools into tools/modport
-#   install.sh [workspace] [--copy]    workspace defaults to the folder that holds this repo, --copy copies instead of linking
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/tools/common.sh"
 
@@ -20,7 +18,7 @@ isLink()
     [[ -L "$1" ]] || { $windows && [[ -d "$1" ]] && fsutil reparsepoint query "$(cygpath -w "$1")" > /dev/null 2>&1; }
 }
 
-# a relative symlink on linux and macos, a junction on windows where symlinks need developer mode
+# windows symlinks need developer mode
 link()
 {
     local target="$1" at="$2"
