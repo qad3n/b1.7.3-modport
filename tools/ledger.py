@@ -26,7 +26,7 @@ from collections import Counter, defaultdict
 from dataclasses import astuple, dataclass
 from pathlib import Path
 
-# python runs isolated and leaves this folder off the path
+# isolated python leave folder off path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import source as scanner  # noqa: E402
 
@@ -41,7 +41,7 @@ PROOFS = ("console:", "read:", "gate:")
 KINDS = ("block", "item", "recipe", "config", "effect", "world", "entity", "ai", "render", "particle", "tile", "screen", "packet", "event", "mod", "command", "other", "bug")
 SHOWN = 6
 LISTED = 30
-# content with no class of its own, closed as out when the mod has none
+# content without own class
 STANDING = [
     ("item", "items and blocks without a class", "coverage.sh names lists them by display name"),
     ("item", "tags the content joins", "ctx.tags(), .tag()"),

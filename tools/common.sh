@@ -32,7 +32,7 @@ absPath()
     fi
 }
 
-# a port folder or a bare mod id
+# port folder or bare mod id
 portPath()
 {
     if [[ -d "$1" ]]; then absPath "$1"; elif [[ -d "$ports/$1" ]]; then echo "$ports/$1"; else fail "no port folder or mod id: $1"; fi
@@ -50,7 +50,7 @@ apiVersion()
 }
 
 kitCache="${XDG_CACHE_HOME:-$HOME/.cache}/b173-modport"
-# func_ and field_ names of 1.7.10 and later in readable form, used when present
+# readable func_ and field_ names from 1.7.10 on
 mcpNames="${MCP_NAMES:-$kitCache/mcp_names.zip}"
 readonly MCP_NAMES_URL="https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp_stable/12-1.7.10/mcp_stable-12-1.7.10.zip"
 readonly JAVA_NEEDED=17
@@ -76,7 +76,7 @@ vineflowerJar()
     echo "$cached"
 }
 
-# skips the windows store stub
+# skip windows store stub
 runPython()
 {
     local candidate
@@ -89,7 +89,7 @@ runPython()
     fail "python 3.8 or newer not found"
 }
 
-# matches the rewrite launcher data folder
+# match rewrite launcher data folder
 launcherData()
 {
     if $windows; then
@@ -117,13 +117,13 @@ cargoB173()
     "$built" b173 "$@"
 }
 
-# who started the test server, so a session restarts its own and never one of another session
+# session that started test server
 testOwner()
 {
     echo "${MODTEST_OWNER:-${CLAUDE_CODE_SESSION_ID:-user}}"
 }
 
-# a pid file can outlive its process, so the pid must still be ours
+# pid file can outlive process
 alive()
 {
     local pid

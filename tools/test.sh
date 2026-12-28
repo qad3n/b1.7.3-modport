@@ -14,7 +14,7 @@ export B173_HOME="${MODTEST_HOME:-$game/target/modtest}"
 clientDir="$B173_HOME"
 serverDir="$B173_HOME/server"
 
-# the whole output goes to a log, a failure prints its errors
+# log all output and print errors on failure
 quietly()
 {
     local log="$1"
@@ -65,7 +65,7 @@ errors()
 {
     local hits
     for dir in "$serverDir" "$clientDir"; do
-        # an older client console belongs to another deploy
+        # older client console belong to another deploy
         [[ -f "$dir/console.txt" && ! "$dir/console.txt" -ot "$serverDir/owner" || "$dir" == "$serverDir" ]] || continue
         echo "== $(basename "$dir") errors"
         hits="$(grep -iE "panic|trap|error|exception|failed|refused|WARN.*\[loader\]|disabled" "$dir/console.txt" | grep -vE "Resource index unavailable|s3\.amazonaws\.com" \

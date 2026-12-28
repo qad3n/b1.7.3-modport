@@ -27,7 +27,7 @@ reportLog()
     fail "no registry report of $modid in a test log: run T/test.sh deploy on the port first"
 }
 
-# fills log and rows once per run
+# fill log and rows once per run
 readReport()
 {
     local modid="$1" newer
@@ -96,7 +96,7 @@ names()
     source="$(sourceNames)"
     ported="$(portNames)"
     missing="$(comm -23 <(echo "$source") <(echo "$ported"))"
-    # a name PORT_STATUS.md or the ledger accounts for needs no second look
+    # skip names already in PORT_STATUS.md or ledger
     listed="$({ cat "$port/PORT_STATUS.md" "$port/ledger.tsv" 2> /dev/null || true; } | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/ /g' | tr '\n' ' ')"
     local -i total
     total="$(grep -c . <<< "$missing" || true)"

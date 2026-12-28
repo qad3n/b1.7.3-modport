@@ -36,7 +36,7 @@ LANG_FILES = ("lang/en_US.lang", "lang/en_us.lang", "lang/en_us.json")
 LEGACY_NAME = re.compile(r"^(tile|item|entity)\.(?:[a-z0-9_]+[.:])?([a-z0-9_.]+)\.name$")
 MODERN_NAME = re.compile(r"^(block|item|entity)\.([a-z0-9_]+)\.[a-z0-9_.]+$")
 MODERN_KIND = {"block": "tile", "item": "item", "entity": "entity"}
-# width follows the IHDR length and tag
+# width follow IHDR length and tag
 PNG_WIDTH = struct.Struct(">I")
 PNG_WIDTH_OFFSET = 16
 GRID = 16
@@ -91,7 +91,7 @@ def langKeys(jar: zipfile.ZipFile, path: str) -> list[str]:
     return [line.split("=", 1)[0].strip() for line in text.splitlines() if "=" in line and not line.startswith("#")]
 
 
-# first matching rule wins
+# first matching rule win
 def lang(jar: zipfile.ZipFile, names: list[str], prefix: str, modid: str) -> list[str]:
     path = next((prefix + file for file in LANG_FILES if prefix + file in names), None)
     if path is None:

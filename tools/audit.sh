@@ -14,7 +14,7 @@ src="$port/src"
 found=0
 excused="$(awk '/^## / { on = /^## Audit exceptions/ } on && /^- / { print $2, $3 }' "$port/PORT_STATUS.md" 2> /dev/null | sed 's/:$//' || true)"
 
-# drops hits PORT_STATUS.md excuses
+# drop hits excused in PORT_STATUS.md
 report()
 {
     local rule="$1" label="$2" hits
@@ -28,7 +28,7 @@ report()
     echo "$hits"
 }
 
-# rule, label, regex per Rust line
+# rule and label and regex per rust line
 rules=(
     ids "numeric id lookups, use world.is, blockIs or ItemRef::is"
     'resolve\(RegistryKind::(Block|Item)|Blocks\.id\(|Items\.get\([^)]*\)[^;]*\.id\(\)|\b(block|item)Id\(|ids::(block|item)\('
@@ -54,7 +54,7 @@ for ((i = 0; i < ${#rules[@]}; i += 3)); do
     report "${rules[i]}" "${rules[i + 1]}" < <(grep -rnE --include='*.rs' "${rules[i + 2]}" "$src" | sed "s|^$src/||" || true)
 done
 
-# two or more names side by side, one alone on its line is an argument and tags.rs fills the tags
+# two or more names side by side
 report names "lists of vanilla names, use or add a tag" < <(find "$src" -name '*.rs' ! -name tags.rs -print0 | sort -z | xargs -0 -r awk '
     function flush() { if (run > 1) print file ":" first ": " names; run = 0; names = "" }
     FNR == 1 { flush(); file = FILENAME }

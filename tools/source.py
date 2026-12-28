@@ -20,7 +20,7 @@ from pathlib import Path
 
 METHODS = Path(__file__).with_name("methods.tsv")
 
-# first match wins, tried on the name of the nearest class outside the mod
+# first match win
 KINDS = [
     ("tile", r"^(TileEntity|BlockEntity)(?!.*Render)"),
     ("render", r"^Model|Model$|^Render|Render(er)?$|Render(ing)?Handler$"),
@@ -69,7 +69,7 @@ REGISTRATIONS = [
     ("deferred", re.compile(r"\b([A-Z_]{4,})\.register\(\s*\"([a-z0-9_/]+)\"")),
 ]
 DATA_FILES = ("recipes", "recipe", "loot_tables", "loot_table", "tags", "worldgen", "advancements")
-# letters in an obfuscated class name
+# letters in obfuscated class name
 OBFUSCATED = 3
 SRG = re.compile(r"\b(?:func|field)_\d+_\w+\b|\bp_\w?\d+_\d+_\b")
 
@@ -119,7 +119,7 @@ class Source:
                 self.classes.append(Class(match[2], path, text.count("\n", 0, match.start(2)) + 1, parent, match[1], interfaces, body))
         self.byName = {found.name: found for found in reversed(self.classes)}
         for found in self.classes:
-            # an inner class body belongs to the inner class
+            # inner class body belong to inner class
             for inner in self.classes:
                 if inner is not found and inner.path == found.path and inner.line > found.line and inner.body in found.body:
                     found.body = found.body.replace(inner.body, "", 1)

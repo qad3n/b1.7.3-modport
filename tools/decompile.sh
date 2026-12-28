@@ -43,7 +43,7 @@ fi
 echo "== decompiling"
 "$java" -jar "$vineflower" --indent-string="    " --log-level=warn "$input" "$port/reference/src" > "$port/reference/vineflower.log" 2>&1 \
     || fail "vineflower failed, see $port/reference/vineflower.log"
-# vineflower writes a jar for jar input
+# vineflower write jar for jar input
 for out in "$port"/reference/src/*.jar; do
     [[ -f "$out" ]] || continue
     unzipTo "$out" "$port/reference/src" && rm "$out"

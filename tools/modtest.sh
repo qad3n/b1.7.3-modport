@@ -19,7 +19,7 @@ serverDir="$B173_HOME/server"
 port="${MODTEST_PORT:-25566}"
 assets="${B173_ASSETS:-${B173_CLIENT_ASSETS:-$(launcherData)/assets}}"
 
-# tenths of a second
+# tenths of second
 readonly REPLY_QUIET=3
 readonly REPLY_LIMIT=150
 readonly STOP_LIMIT=150
@@ -35,7 +35,7 @@ stopPid()
     rm -f "$file"
 }
 
-# waits up to the given tenths of a second for a process to end
+# timeout in tenths of second
 ended()
 {
     local file="$1" tenths="$2"
@@ -62,7 +62,7 @@ console()
     before=$(wc -l < "$serverDir/console.txt")
     last=$before
     echo "$*" >> "$serverDir/cmd.txt"
-    # up to MODTEST_WAIT seconds for the first line, then until the console falls quiet
+    # wait for first line then console quiet
     for ((tick = 0; tick < REPLY_LIMIT; tick++)); do
         sleep 0.1
         lines=$(wc -l < "$serverDir/console.txt")
@@ -94,8 +94,8 @@ case "${1:-}" in
         ! alive "$serverDir/server.pid" || fail "the test server already runs, stop it first"
         testOwner > "$serverDir/owner"
         cd "$serverDir"
-        # git bash has no pkill
-        # leaves no caller stream open
+        # git bash have no pkill
+        # leave no caller stream open
         (tail -f cmd.txt & echo $! > tail.pid; wait) 2> /dev/null \
             | B173_AUTH_PASSPHRASE="${B173_AUTH_PASSPHRASE:-modtest-vault-key}" B173_ASSETS="$assets" nohup "$game/target/release/beta173_server$exe" > console.txt 2>&1 &
         echo $! > server.pid
@@ -109,7 +109,7 @@ case "${1:-}" in
     client)
         name="${2:-Tester}"
         cd "$clientDir"
-        # no test run plays on the desktop's speakers
+        # keep test runs silent
         touch options.txt
         { grep -vE '^(sound|music):' options.txt || true; printf 'sound:0.0\nmusic:0.0\n'; } > options.part
         mv options.part options.txt

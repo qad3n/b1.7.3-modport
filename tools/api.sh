@@ -18,7 +18,7 @@ api="$sdk/b173_api/src"
 protocol="$sdk/mod_protocol/src"
 loader="$game/crates/modloader"
 
-# file:line, the trait or type it belongs to when asked, then the signature
+# file and line then optional trait then signature
 signatures()
 {
     local owned="$1"
@@ -56,7 +56,7 @@ sdkIndex()
 findWord()
 {
     local word="$1" hits whole
-    # the word on its own or as a camel case part, amount is no hit for mount
+    # whole word or camel case part
     local parts="\\b${word,}|${word^}"
     hits="$({
         "$kitTools/py.sh" source.py hook "$word"
@@ -104,7 +104,7 @@ templateNames()
     echo
 }
 
-# a topic quoted as one word
+# topic quoted as one word
 [[ $# -eq 1 && "$1" == *" "* ]] && read -ra topic <<< "$1" && set -- "${topic[@]}"
 
 case "${1:-all}" in

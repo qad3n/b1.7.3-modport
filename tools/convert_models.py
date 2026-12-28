@@ -62,7 +62,7 @@ def quadruped(height):
         ("field_78144_f", "leg4", (0, 16), (-2, 0, -2), (4, height, 4), (3, 24 - height, -5)),
     ]
 
-# beta and MCP names of the same base fields
+# beta and MCP names of same base fields
 BASE_NAMES = {
     "field_78116_c": "bipedHead",
     "field_78114_d": "bipedHeadwear",
@@ -97,7 +97,7 @@ class Part:
 
 
 def snake(name):
-    # ModelTFBoar becomes tf_boar
+    # ModelTFBoar become tf_boar
     name = re.sub(r"^Model(?=[A-Z])|Model$", "", name)
     return re.sub(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", "_", name).lower()
 
@@ -141,7 +141,7 @@ class Converter:
 
     def new(self, field, uv, name=None):
         field = self.aliases.get(field, field)
-        # reassigned fields keep their base name
+        # reassigned fields keep base name
         existing = self.parts.get(field)
         part = Part(name or (existing.name if existing else field), uv, self.texture)
         self.parts[field] = part
@@ -149,7 +149,7 @@ class Converter:
             self.order.append(field)
 
     def expand(self, ref):
-        # inlines helper calls with fresh local names
+        # inline helper calls with fresh local names
         call = re.match(r"\s*(?:this\.)?(\w+)\((.*)\)\s*$", ref)
         if not call or call.group(1) not in self.helpers:
             return ref
@@ -206,7 +206,7 @@ class Converter:
                 part.pivot = list(map(float, pivot))
 
     def indexed(self, line):
-        # thorn[i] becomes thorn_3
+        # thorn[i] become thorn_3
         return re.sub(r"(\w+)\[([^\]]+)\]", lambda m: f"{m.group(1)}_{int(self.value(m.group(2)))}", line)
 
     def run(self, statements):
@@ -399,7 +399,7 @@ def split(args):
 
 
 def indent(source, match):
-    # vineflower defaults to three spaces
+    # vineflower default to three spaces
     lineStart = source.rfind("\n", 0, match.start()) + 1
     return source[lineStart:match.start()]
 
@@ -423,7 +423,7 @@ def method(source, name):
 
 
 def constructor(source, cls):
-    # picks the overload with the most statements
+    # pick overload with most statements
     matches = list(re.finditer(r"public " + cls + r"\(([^)]*)\)\s*\{", source))
     if not matches:
         return [], []
@@ -461,7 +461,7 @@ def emit(converter, out):
     seen = {}
     for index, field in enumerate(converter.order):
         const = re.sub(r'(?<!^)(?=[A-Z])', '_', converter.parts[field].name).upper()
-        # subclass field named like a base part
+        # subclass field named like base part
         seen[const] = seen.get(const, 0) + 1
         if seen[const] > 1:
             const = f"{const}_{seen[const]}"
@@ -469,7 +469,6 @@ def emit(converter, out):
     count = len(converter.order)
     pivots = ", ".join("[" + ", ".join(map(rust_float, converter.parts[field].pivot)) + "]" for field in converter.order)
     rotations = ", ".join("[" + ", ".join(map(rust_float, converter.parts[field].rotation)) + "]" for field in converter.order)
-    out.append(f"    // rest pivots and rotations by part, what a setRotationAngles body starts from")
     out.append(f"    pub const PIVOTS: [[f32; 3]; {count}] = [{pivots}];")
     out.append(f"    pub const ROTATIONS: [[f32; 3]; {count}] = [{rotations}];")
     out.append("")
