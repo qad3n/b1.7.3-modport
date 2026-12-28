@@ -1,13 +1,19 @@
 #!/usr/bin/env bash
+# sets up a port: manifests, assets.toml, decompile, inventory and a seeded ledger
+#   new_port.sh <modid> <jar> [name] [more archives]
 set -euo pipefail
 
-modid="${1:?modid}"
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
-jar="$(absPath "${2:?mod jar}")"
+[[ $# -ge 2 ]] || { sed -n '2,3p' "$0"; exit 1; }
+modid="$1"
+jar="$(absPath "$2")"
 name="${3:-$modid}"
 port="$ports/$modid"
 
-[[ -e "$port" ]] && fail "$port exists"
+[[ "$modid" =~ ^[a-z0-9_]{2,64}$ ]] || fail "mod id $modid must match [a-z0-9_]{2,64}"
+[[ -e "$port" ]] && fail "$port exists, continue it with: ledger.sh $modid next (no ledger yet: decompile.sh $port <jar>, then ledger.sh $modid seed)"
+(($(javaMajor) >= JAVA_NEEDED)) || fail "java $JAVA_NEEDED or newer needed to decompile"
+for archive in "${@:4}"; do absPath "$archive" > /dev/null; done
 monorepo=false
 [[ -d "$ports" ]] && git -C "$ports" rev-parse --is-inside-work-tree > /dev/null 2>&1 && monorepo=true
 mkdir -p "$port/src" "$port/tools" "$port/reference/src"
@@ -50,11 +56,8 @@ name = "$name"
 description = "Port of $name to b1.7.3"
 authors = ["original authors", "b173 port"]
 license = "see the original mod, art built from the player's own download"
-api = "1.0"
+api = "$(apiVersion)"
 side = "both"
-
-[network]
-version = "1"
 
 [depends]
 loader = ">=0.1"
@@ -110,19 +113,17 @@ Source: $(basename "$jar") (\`reference/src\`, Vineflower decompile, never commi
 Target: b1.7.3_rewrite mod loader, one \`$modid-<version>.bmod\` for client and server.
 Assets: \`assets.toml\` builds the art from \`mods/${modid}_assets/$(basename "$jar")\`, never committed or packed.
 
-## Ledger
+The rows are in \`ledger.tsv\`, read and changed with \`tools/modport/ledger.sh $modid\` only.
 
-One row per block, item, entity, behavior (source class and method), event handler, recipe set, config option and
-HUD element: what it is, the loader system it goes through, state (todo, built, proven how).
-
-| Row | Source | Loader system | State |
-|---|---|---|---|
+## Design
 
 ## Beta differences
 
 ## Source bugs fixed
 
-## Bugs
+## Loader additions
+
+## Audit exceptions
 
 ## Not checked
 EOF
@@ -133,3 +134,5 @@ runPython "$kitTools/recipe.py" "$jar" "$modid"
 $monorepo || git init -q
 
 "$kitTools/decompile.sh" "$port" "$jar" "${@:4}"
+echo "== ledger"
+"$kitTools/ledger.sh" "$port" seed

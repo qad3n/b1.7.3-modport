@@ -32,15 +32,38 @@ absPath()
     fi
 }
 
+# a port folder or a bare mod id
+portPath()
+{
+    if [[ -d "$1" ]]; then absPath "$1"; elif [[ -d "$ports/$1" ]]; then echo "$ports/$1"; else fail "no port folder or mod id: $1"; fi
+}
+
 sha256()
 {
     if command -v sha256sum > /dev/null; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi
 }
 
+apiVersion()
+{
+    local library="$sdk/mod_protocol/src/lib.rs"
+    echo "$(grep -oE 'API_MAJOR: u32 = [0-9]+' "$library" | grep -oE '[0-9]+$').$(grep -oE 'API_MINOR: u32 = [0-9]+' "$library" | grep -oE '[0-9]+$')"
+}
+
+kitCache="${XDG_CACHE_HOME:-$HOME/.cache}/b173-modport"
+# func_ and field_ names of 1.7.10 and later in readable form, used when present
+mcpNames="${MCP_NAMES:-$kitCache/mcp_names.zip}"
+readonly MCP_NAMES_URL="https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp_stable/12-1.7.10/mcp_stable-12-1.7.10.zip"
+readonly JAVA_NEEDED=17
+
+javaMajor()
+{
+    "${JAVA:-java}" -version 2>&1 | head -1 | sed -E 's/.*version "([0-9]+).*/\1/'
+}
+
 vineflowerJar()
 {
     local local="$root/b1.7.3_decomp/tools/bin/vineflower-$VINEFLOWER_VERSION.jar"
-    local cached="${XDG_CACHE_HOME:-$HOME/.cache}/b173-modport/vineflower-$VINEFLOWER_VERSION.jar"
+    local cached="$kitCache/vineflower-$VINEFLOWER_VERSION.jar"
     if [[ -n "${VINEFLOWER:-}" ]]; then echo "$VINEFLOWER"; return; fi
     if [[ -f "$local" ]]; then echo "$local"; return; fi
     if [[ ! -f "$cached" ]]; then
@@ -92,4 +115,19 @@ cargoB173()
     local built="$sdk/target/release/cargo-b173$exe"
     [[ -x "$built" ]] || (cd "$sdk" && cargo build --release -p mod_tool) || fail "cargo-b173 build failed"
     "$built" b173 "$@"
+}
+
+# who started the test server, so a session restarts its own and never one of another session
+testOwner()
+{
+    echo "${MODTEST_OWNER:-${CLAUDE_CODE_SESSION_ID:-user}}"
+}
+
+# a pid file can outlive its process, so the pid must still be ours
+alive()
+{
+    local pid
+    pid="$(cat "$1" 2> /dev/null)" || return 1
+    kill -0 "$pid" 2> /dev/null || return 1
+    [[ ! -r "/proc/$pid/cmdline" ]] || tr '\0' ' ' < "/proc/$pid/cmdline" | grep -qE 'beta173|tail -f cmd.txt'
 }

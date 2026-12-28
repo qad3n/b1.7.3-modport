@@ -23,10 +23,13 @@ On Windows, run the commands in Git Bash, which comes with Git for Windows and i
 
 Open Claude Code in that folder and run `/modport` with a mod jar. The scripts in `tools/` also work by hand:
 
-- `new_port.sh <modid> <jar>` starts a port in `ports/<modid>`
-- `test.sh deploy ports/<modid>` builds it and runs it on a test server
-- `coverage.sh all ports/<modid>` lists source content and behavior the port lacks
-- `audit.sh ports/<modid>` lists code that bypasses the loader's names, tags and registries
+- `new_port.sh <modid> <jar>` starts a port in `ports/<modid>` with a ledger of everything the mod contains
+- `ledger.sh <modid> next` shows where the port stands and what to build next
+- `api.sh find <word>` finds the loader API for a word or a Java method name
+- `test.sh deploy <modid>` builds it and runs it on a test server
+- `gates.sh <modid>` runs every check a finished port passes
+- `coverage.sh all <modid>` lists source content and behavior the port lacks
+- `audit.sh <modid>` lists code that bypasses the loader's names, tags and registries
 - `doctor.sh` checks the setup again
 
 No game or mod assets are included. They come from jars you own.

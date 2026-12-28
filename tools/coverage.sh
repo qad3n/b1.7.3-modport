@@ -27,29 +27,39 @@ reportLog()
     fail "no registry report of $modid in a test log: run T/test.sh deploy on the port first"
 }
 
+# fills log and rows once per run
+readReport()
+{
+    local modid="$1" newer
+    log="$(reportLog "$modid")"
+    rows="$({ grep "registry::report" "$log" || true; } | sed -E 's/^.*registry::report:[0-9]+\] //' | { grep -F "[$modid]   " || true; } \
+        | sed -E "s/^\[$modid\] +//" | awk '!seen[$0]++')"
+    newer="$(find "$ports/$modid/src" "$ports/$modid/data" -type f -newer "$log" 2> /dev/null | head -1 || true)"
+    [[ -z "$newer" ]] || echo "stale: ${newer#"$ports/"} changed after $log was written, deploy before trusting this" >&2
+}
+
 reportRows()
 {
-    local modid="$1" log
-    log="$(reportLog "$modid")"
-    grep "registry::report" "$log" | sed -E 's/^.*registry::report:[0-9]+\] //' | grep -F "[$modid]   " \
-        | sed -E "s/^\[$modid\] +//" | awk '!seen[$0]++'
+    echo "$rows"
 }
 
 registry()
 {
-    local modid="${1:?modid}" kind="${2:-}"
+    local modid kind="${2:-}"
+    modid="$(basename "${1:?modid}")"
+    readReport "$modid"
     if [[ -n "$kind" ]]; then
-        reportRows "$modid" | awk -v kind="$kind" '$1 == kind' | cut -d' ' -f2- | cut -c1-200
+        reportRows | awk -v kind="$kind" '$1 == kind' | cut -d' ' -f2- | cut -c1-200
         return
     fi
-    echo "log: $(reportLog "$modid")"
-    reportRows "$modid" | awk '{ count[$1]++; names[$1] = names[$1] " " $2 } END { for (kind in count) printf "== %s (%d)\n%s\n", kind, count[kind], names[kind] }' \
+    echo "log: $log"
+    reportRows | awk '{ count[$1]++; names[$1] = names[$1] " " $2 } END { for (kind in count) printf "== %s (%d)\n%s\n", kind, count[kind], names[kind] }' \
         | sed "s/ $modid:/ /g"
 }
 
 portOf()
 {
-    port="$(absPath "${1:?port folder}")"
+    port="$(portPath "${1:?port folder}")"
     modid="$(basename "$port")"
     src="$port/reference/src"
     [[ -d "$src" ]] || fail "no reference/src in $port"
@@ -72,9 +82,9 @@ sourceNames()
 portNames()
 {
     {
-        reportRows "$modid" | { grep -E '^(block|item|entity) ' || true; } | { grep -oE ' name .*' || true; } \
+        reportRows | { grep -E '^(block|item|entity) ' || true; } | { grep -oE ' name .*' || true; } \
             | sed -E 's/^ name //; s/ (template|stack|durability|tool|armor|food|block item|record|texture|light|tile entity|material|container|size|health)( .*)?$//'
-        reportRows "$modid" | { grep -E '^(block|item|entity) ' || true; } | cut -d' ' -f2 | sed -E "s/^$modid://; s/_/ /g"
+        reportRows | { grep -E '^(block|item|entity) ' || true; } | cut -d' ' -f2 | sed -E "s/^$modid://; s/_/ /g"
         find "$port/assets" "$game"/target/*/.cache/mods/assets/"$modid" -name 'en_US.lang' -print0 2> /dev/null \
             | { xargs -0 -r grep -hE '^(item|tile|entity)\.[^=]*=' || true; } | cut -d= -f2-
     } | tr -d '\r' | lower
@@ -82,12 +92,16 @@ portNames()
 
 names()
 {
-    portOf "$1"
-    local source ported missing
+    local source ported missing listed
     source="$(sourceNames)"
     ported="$(portNames)"
     missing="$(comm -23 <(echo "$source") <(echo "$ported"))"
-    echo "== names: $(wc -l <<< "$source") in the source, $(grep -c . <<< "$missing" || true) source only"
+    # a name PORT_STATUS.md or the ledger accounts for needs no second look
+    listed="$({ cat "$port/PORT_STATUS.md" "$port/ledger.tsv" 2> /dev/null || true; } | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/ /g' | tr '\n' ' ')"
+    local -i total
+    total="$(grep -c . <<< "$missing" || true)"
+    missing="$(while IFS= read -r name; do [[ -z "$name" || " $listed " == *" $name "* ]] || echo "$name"; done <<< "$missing")"
+    echo "== names: $(grep -c . <<< "$source" || true) in the source, $(grep -c . <<< "$missing" || true) source only, $((total - $(grep -c . <<< "$missing" || true))) more accounted for in PORT_STATUS.md or the ledger"
     [[ -z "$missing" ]] || echo "$missing" | tr '\n' ';' | fold -s -w 160
     echo
 }
@@ -99,7 +113,6 @@ count()
 
 recipes()
 {
-    portOf "$1"
     echo "== recipes, source calls beside registered rows (helpers and loops make the source count a floor)"
     printf 'source: shaped %s, shapeless %s, smelting %s, other register calls %s\n' \
         "$(count '\b(AddRecipe|addRecipe|addShapedRecipe|addEnchantedRecipe)\(')" \
@@ -107,28 +120,16 @@ recipes()
         "$(count '\b(AddSmelting|addSmelting|func_151394_a|func_151396_a|func_151393_a)\(')" \
         "$(count '^\s*(register|addRecipe)\("[a-z_0-9]+", *new ItemStack')"
     printf 'port:   shaped %s, shapeless %s, smelting %s, machine jobs and pages %s\n' \
-        "$(reportRows "$modid" | grep -cE '^recipe [^ ]+ #[0-9]+ shaped' || true)" \
-        "$(reportRows "$modid" | grep -cE '^recipe [^ ]+ #[0-9]+ shapeless' || true)" \
-        "$(reportRows "$modid" | grep -c '^smelting ' || true)" \
+        "$(reportRows | grep -cE '^recipe [^ ]+ #[0-9]+ shaped' || true)" \
+        "$(reportRows | grep -cE '^recipe [^ ]+ #[0-9]+ shapeless' || true)" \
+        "$(reportRows | grep -c '^smelting ' || true)" \
         "$({ grep -rhoE --include='*.rs' '\bjob\(|\.machines\(\)\.(recipe|job|page)' "$port/src" || true; } | wc -l)"
     echo "list the port's rows: coverage.sh registry $modid recipe"
 }
 
-readonly METHODS='onItemUse(First)?|onItemRightClick|hitEntity|onBlockDestroyed|onPlayerStoppedUsing|onUsingTick|onEaten|onFoodEaten|saddleEntity|itemInteractionForEntity|onLeftClickEntity|onCreated|onBlockStartBreak|onArmorTick|onBlockActivated|blockActivated|updateTick|randomDisplayTick|onNeighborBlockChange|onEntityCollidedWithBlock|onEntityWalking|onBlockAdded|onBlockRemoval|breakBlock|onBlockPlacedBy|onBlockClicked|harvestBlock|onFallenUpon|interact|attackEntityFrom|onDeath|dropFewItems|onStruckByLightning|func_77648_a|func_77659_a|func_77644_a|func_77654_b|func_77663_a|func_111207_a|func_150894_a|func_77615_a|func_77622_d|func_149727_a|func_149674_a|func_149734_b|func_149695_a|func_149670_a|func_149724_b|func_149726_b|func_149749_a|func_149689_a|func_149699_a|func_149636_a|func_149746_a|func_70085_c|func_70097_a|func_70645_a|func_70628_a|func_70077_a'
-readonly BASEMOD='OnTickInGame|OnTickInGUI|GenerateSurface|GenerateNether|AddFuel|TakenFromCrafting|TakenFromFurnace|OnItemPickup|KeyboardEvent|HandleGUI|HandlePacket|DispenseEntity|RegisterAnimation'
-
 handlers()
 {
-    portOf "$1"
-    echo "== source classes with gameplay methods"
-    { grep -rnoE --include='*.java' "(public|protected) [][A-Za-z<>]+ ($METHODS)\(" "$src" || true; } \
-        | sed -E "s|^$src/||; s|\.java:[0-9]+:.* ([A-Za-z0-9_]+)\($|\t\1|; s|^.*/||" \
-        | awk -F'\t' '{ if (!seen[$0]++) methods[$1] = methods[$1] " " $2 } END { for (class in methods) print class ":" methods[class] }' | sort
-    echo "== source event handlers and ModLoader hooks"
-    { grep -rnE --include='*.java' -A1 '@(SubscribeEvent|ForgeSubscribe|EventHandler)' "$src" || true; } | { grep -E 'public [a-z]+ [A-Za-z0-9_]+\(' || true; } \
-        | sed -E "s|^$src/||; s|\.java-[0-9]+-.* ([A-Za-z0-9_]+)\(([A-Za-z0-9_.]+) .*|: \1(\2)|; s|^.*/||" | sort -u || true
-    { grep -rnoE --include='*.java' "public [a-zA-Z]+ ($BASEMOD)\(" "$src" || true; } \
-        | sed -E "s|^$src/||; s|\.java:[0-9]+:.* ([A-Za-z]+)\($|: \1|; s|^.*/||" | sort -u || true
+    "$kitTools/py.sh" source.py handlers "$src"
     echo "== port behaviors"
     { grep -rnE --include='*.rs' 'impl (Item|Block|Entity|Tile|Effect)Behavior for' "$port/src" || true; } \
         | sed -E "s|^$port/src/||; s|:[0-9]+:impl ([A-Za-z]+)Behavior for ([A-Za-z0-9_]+).*| \1 \2|" \
@@ -141,9 +142,10 @@ handlers()
 
 case "${1:-}" in
     registry) registry "${2:-}" "${3:-}" ;;
-    names) names "${2:-}" ;;
-    recipes) recipes "${2:-}" ;;
-    handlers) handlers "${2:-}" ;;
-    all) names "${2:-}"; recipes "${2:-}"; handlers "${2:-}" ;;
+    names | recipes | handlers | all)
+        portOf "${2:-}"
+        [[ "$1" == handlers ]] || readReport "$modid"
+        if [[ "$1" == all ]]; then names; recipes; handlers; else "$1"; fi
+        ;;
     *) sed -n '2,11p' "$0"; exit 1 ;;
 esac

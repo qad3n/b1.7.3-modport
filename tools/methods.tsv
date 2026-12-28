@@ -1,0 +1,112 @@
+# kind	loader hook	source method names, beta and 1.12 MCP, 1.7.10 SRG, Mojang, or Forge event classes
+item	ItemBehavior::onUseOnBlock	onItemUse onItemUseFirst func_77648_a useOn useOnBlock
+item	ItemBehavior::onRightClick	onItemRightClick func_77659_a use
+item	ItemBehavior::onHitEntity	hitEntity func_77644_a hurtEnemy postHit
+item	ItemBehavior::onInteractEntity	saddleEntity itemInteractionForEntity func_111207_a interactLivingEntity useOnEntity
+item	ItemBehavior::onBlockDestroyed	onBlockDestroyed func_150894_a mineBlock postMine
+item	LivingAttack event	onLeftClickEntity
+item	BlockBreak event	onBlockStartBreak
+item	ItemBehavior::onCrafted	onCreated func_77622_d onCraftedBy
+item	ItemBehavior::onStoppedUsing	onPlayerStoppedUsing func_77615_a releaseUsing onStoppedUsing
+item	ItemBehavior::onUsingTick	onUsingTick onUseTick usageTick
+item	ItemBehavior::onUseFinish	onEaten onFoodEaten onItemUseFinish func_77654_b finishUsingItem finishUsing
+item	ItemBehavior::useDuration	getMaxItemUseDuration func_77626_a getUseDuration getMaxUseTime
+item	TickPost over allPlayers, find the stack	onUpdate func_77663_a inventoryTick
+item	TickPost over allPlayers, worn armor	onArmorTick onArmorTickUpdate
+item	ItemBehavior::strVsBlock	getStrVsBlock func_150893_a getDestroySpeed getMiningSpeedMultiplier
+item	ItemBehavior::name	getItemStackDisplayName func_77653_i getName
+item	ctx.screens().tooltip	addInformation func_77624_a appendHoverText appendTooltip
+block	BlockBehavior::onActivated	onBlockActivated blockActivated func_149727_a use onUse useWithoutItem
+block	BlockBehavior::onUpdateTick	updateTick func_149674_a tick randomTick scheduledTick
+block	BlockBehavior::onRandomDisplayTick	randomDisplayTick func_149734_b animateTick
+block	BlockBehavior::onNeighborChanged	onNeighborBlockChange neighborChanged func_149695_a neighborUpdate
+block	BlockBehavior::onEntityCollided	onEntityCollidedWithBlock onEntityCollision func_149670_a entityInside onEntityCollided
+block	BlockBehavior::onEntityWalking	onEntityWalking onEntityWalk func_149724_b stepOn onSteppedOn
+block	BlockBehavior::onAdded	onBlockAdded func_149726_b onPlace
+block	BlockBehavior::onRemoved	onBlockRemoval breakBlock func_149749_a onRemove onStateReplaced
+block	BlockBehavior::onPlacedBy	onBlockPlacedBy func_149689_a setPlacedBy onPlaced
+block	BlockBehavior::onPlaced	onBlockPlaced func_149660_a getStateForPlacement getPlacementState
+block	BlockBehavior::onClicked	onBlockClicked func_149699_a attack
+block	BlockBehavior::onHarvest	harvestBlock func_149636_a playerDestroy afterBreak
+block	BlockBehavior::onDestroyedByPlayer	onBlockDestroyedByPlayer onBlockHarvested func_149681_a func_149664_b playerWillDestroy
+block	BlockBehavior::onDestroyedByExplosion	onBlockDestroyedByExplosion func_149723_a wasExploded
+block	BlockBehavior::onEntityWalking or LivingHurt event	onFallenUpon func_149746_a fallOn
+block	BlockBehavior::canPlaceAt	canPlaceBlockAt func_149742_c
+block	BlockBehavior::canStay	canBlockStay func_149718_j canSurvive canPlaceAt
+block	BlockBehavior::poweringTo	isPoweringTo isProvidingWeakPower getWeakPower func_149709_b getSignal
+block	BlockBehavior::indirectlyPoweringTo	isIndirectlyPoweringTo isProvidingStrongPower getStrongPower func_149748_c getDirectSignal
+block	ctx.loot() block drops	idDropped getItemDropped quantityDropped damageDropped getDrops func_149650_a func_149745_a func_149692_a
+block	BlockBehavior::colorMultiplier	colorMultiplier func_149720_d
+block	BlockBehavior::strength	getPlayerRelativeBlockHardness func_149737_a getDestroyProgress
+entity	EntityBehavior::onTick	onUpdate func_70071_h_ tick
+entity	EntityBehavior::onLivingUpdate	onLivingUpdate func_70636_d aiStep tickMovement
+entity	EntityBehavior::onAi	updatePlayerActionState updateEntityActionState updateAITasks updateAITick func_70626_be func_70619_bc func_70629_bd customServerAiStep mobTick registerGoals initGoals initEntityAI
+entity	EntityBehavior::onAi, melee	attackEntity attackEntityAsMob func_70785_a func_70652_k doHurtTarget tryAttack
+entity	EntityBehavior::onAi, ranged	attackEntityWithRangedAttack func_82196_d performRangedAttack
+entity	EntityBehavior::onAi, targeting	findPlayerToAttack func_70782_k
+entity	EntityBehavior::onInteract	interact processInteract func_70085_c mobInteract interactMob
+entity	EntityBehavior::onHurt	attackEntityFrom func_70097_a hurt damage
+entity	EntityBehavior::onDeath	onDeath func_70645_a die
+entity	ctx.loot() entity drops	dropFewItems dropRareDrop getDropItemId func_70628_a func_70600_l dropCustomDeathLoot
+entity	EntityBehavior::canSpawn	getCanSpawnHere func_70601_bi checkSpawnRules
+entity	EntityBehavior::onTravel	moveEntityWithHeading func_70612_e travel
+entity	LivingHurt event, minecraft:fall	fall func_70069_a causeFallDamage
+entity	EntityBehavior::onTick, hit test	onImpact func_70184_a onHit onHitEntity onHitBlock onCollision
+entity	LightningStrike event	onStruckByLightning func_70077_a thunderHit
+entity	EntityBehavior::onTick, touch	onCollideWithPlayer func_70100_b_ playerTouch
+entity	EntityBehavior::onTick, riding	updateRidden updateRiderPosition func_70098_U func_70043_V positionRider
+tile	TileBehavior::onTick	updateEntity func_145845_h update tick serverTick
+tile	TileBehavior::insertItem and slots	setInventorySlotContents func_70299_a setItem
+ai	EntityBehavior::onAi	shouldExecute updateTask startExecuting resetTask continueExecuting func_75250_a func_75246_d func_75249_e func_75251_c func_75253_b canUse canContinueToUse start stop tick
+mod	TickPost event	OnTickInGame
+mod	ClientTick event	OnTickInGUI
+mod	ctx.worldgen()	GenerateSurface GenerateNether
+mod	ctx.recipes().fuel	AddFuel
+mod	ItemCrafted event	TakenFromCrafting
+mod	ItemSmelted event	TakenFromFurnace
+mod	ItemPickup event	OnItemPickup
+mod	ctx.keybinds()	KeyboardEvent
+mod	ctx.screens()	HandleGUI
+mod	ctx.channels()	HandlePacket
+mod	a block with BlockBehavior::onActivated	DispenseEntity
+event	ItemUseOnBlock and BlockActivate events	PlayerInteractEvent RightClickBlock
+event	ItemUse event	RightClickItem
+event	EntityBehavior::onInteract, ItemBehavior::onInteractEntity	EntityInteractEvent EntityInteract
+event	ItemUseOnBlock event, BucketFill to cancel	FillBucketEvent
+event	LivingAttack event	LivingAttackEvent AttackEntityEvent
+event	LivingHurt event	LivingHurtEvent LivingDamageEvent
+event	LivingHurt event, minecraft:fall	LivingFallEvent
+event	LivingDeath event	LivingDeathEvent
+event	LivingDrops event	LivingDropsEvent
+event	LivingSpawnCheck event	CheckSpawn
+event	EntityTick event, TickPost over allPlayers	LivingUpdateEvent
+event	EntityJoinWorld event	EntityJoinWorldEvent
+event	LightningStrike event	EntityStruckByLightningEvent
+event	BlockBreak event	BreakEvent
+event	BlockPlace event	PlaceEvent
+event	BlockHarvestDrops event	HarvestDropsEvent
+event	PlayerBreakSpeed event	BreakSpeed
+event	PlayerCanHarvest event	HarvestCheck
+event	ItemCrafted event	ItemCraftedEvent
+event	ItemSmelted event	ItemSmeltedEvent
+event	ItemPickup event	EntityItemPickupEvent ItemPickupEvent
+event	ItemToss event	ItemTossEvent
+event	PlayerLogin event	PlayerLoggedInEvent
+event	PlayerLogout event	PlayerLoggedOutEvent
+event	PlayerRespawn event, .kept() state	PlayerRespawnEvent Clone
+event	PlayerChangeDimension event	PlayerChangedDimensionEvent
+event	PlayerSleep event	PlayerSleepInBedEvent PlayerWakeUpEvent
+event	EntityState<T> and player.setData	EntityConstructing
+event	TickPost event	PlayerTickEvent WorldTickEvent ServerTickEvent
+event	ClientTick event	ClientTickEvent RenderTickEvent
+event	ctx.keybinds()	KeyInputEvent
+event	ctx.screens().hud	RenderGameOverlayEvent
+event	ctx.screens().playerLayer	SetArmorModel
+event	ScreenOpen event	GuiOpenEvent
+event	ctx.screens().tooltip	ItemTooltipEvent
+event	RenderBlockHighlight event	DrawBlockHighlightEvent
+event	RenderWorldLast event	RenderWorldLastEvent
+event	ExplosionAffect event	Detonate
+event	WorldLoad event	WorldEvent
+event	ctx.recipes().fuel	FurnaceFuelBurnTimeEvent
+event	ctx.worldgen()	DecorateBiomeEvent PopulateChunkEvent OreGenEvent

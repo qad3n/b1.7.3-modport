@@ -62,6 +62,23 @@ def quadruped(height):
         ("field_78144_f", "leg4", (0, 16), (-2, 0, -2), (4, height, 4), (3, 24 - height, -5)),
     ]
 
+# beta and MCP names of the same base fields
+BASE_NAMES = {
+    "field_78116_c": "bipedHead",
+    "field_78114_d": "bipedHeadwear",
+    "field_78115_e": "bipedBody",
+    "field_78112_f": "bipedRightArm",
+    "field_78113_g": "bipedLeftArm",
+    "field_78123_h": "bipedRightLeg",
+    "field_78124_i": "bipedLeftLeg",
+    "field_78150_a": "head",
+    "field_78148_b": "body",
+    "field_78149_c": "leg1",
+    "field_78146_d": "leg2",
+    "field_78147_e": "leg3",
+    "field_78144_f": "leg4",
+}
+
 NUMBER = re.compile(r"(?<![\w.])(\d+\.\d*|\.\d+|\d+)[FfDdL]\b")
 CAST = re.compile(r"\((?:float|double|int|byte|short|long)\)\s*")
 
@@ -123,6 +140,7 @@ class Converter:
         return self.parts[ref]
 
     def new(self, field, uv, name=None):
+        field = self.aliases.get(field, field)
         # reassigned fields keep their base name
         existing = self.parts.get(field)
         part = Part(name or (existing.name if existing else field), uv, self.texture)
@@ -171,6 +189,7 @@ class Converter:
             inflate = float(self.value(args[1])) if len(args) > 1 else 0.0
             for field, name, uv, origin, size, pivot in quadruped(height):
                 self.new(field, uv, name)
+                self.aliases[BASE_NAMES[field]] = field
                 self.parts[field].boxes.append((list(map(float, origin)), list(size), inflate, None))
                 self.parts[field].pivot = list(map(float, pivot))
             return
@@ -178,6 +197,7 @@ class Converter:
             inflate = self.value(args[0]) if args else 0.0
             for field, name, uv, boxes, pivot in BIPED:
                 self.new(field, uv, name)
+                self.aliases[BASE_NAMES[field]] = field
                 part = self.parts[field]
                 part.mirror = field in BIPED_MIRRORED
                 inflate_here = inflate + 0.5 if name == "headwear" else inflate
