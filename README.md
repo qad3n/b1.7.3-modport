@@ -1,12 +1,10 @@
 # b1.7.3-modport
 
-A Claude Code skill and a few scripts for porting Minecraft Java mods to the
-[b1.7.3_rewrite](https://github.com/qad3n/b1.7.3-rust-rewrite) mod loader. A port is a Rust rewrite of the mod that
-builds to one `.bmod` file for both client and server.
+A Claude Code skill and scripts for porting Java Minecraft mods to [b1.7.3-rust-rewrite](https://github.com/qad3n/b1.7.3-rust-rewrite). A port is a Rust rewrite of the mod that builds to one `.bmod` for client and server.
 
 ## Setup
 
-Put this repo and the rewrite side by side in one folder:
+Put this repo and the game side by side:
 
 ```bash
 git clone --recurse-submodules https://github.com/qad3n/b1.7.3-rust-rewrite.git b1.7.3_rewrite
@@ -14,27 +12,27 @@ git clone https://github.com/qad3n/b1.7.3-modport.git b1.7.3_modport
 ./b1.7.3_modport/install.sh
 ```
 
-`install.sh` links the skill and tools into the folder and checks what is missing. Each missing item comes with the
-command that fixes it.
-
-On Windows, run the commands in Git Bash, which comes with Git for Windows and is what Claude Code uses there.
+`install.sh` links the skill and tools into the folder and prints the fix for anything missing. On Windows, use Git Bash.
 
 ## Use
 
-Open Claude Code in that folder and run `/modport` with a mod jar. The scripts in `tools/` also work by hand:
+Open Claude Code in that folder and run `/modport` with a mod jar.
 
-- `new_port.sh <modid> <jar>` starts a port in `ports/<modid>` with a ledger of everything the mod contains
-- `ledger.sh <modid> next` shows where the port stands and what to build next
-- `api.sh find <word>` finds the loader API for a word or a Java method name
-- `test.sh deploy <modid>` builds it and runs it on a test server
-- `gates.sh <modid>` runs every check a finished port passes
-- `coverage.sh all <modid>` lists source content and behavior the port lacks
-- `audit.sh <modid>` lists code that bypasses the loader's names, tags and registries
-- `doctor.sh` checks the setup again
+The scripts also work by hand, from `tools/modport/`:
 
-No game or mod assets are included. They come from jars you own.
+| Script | What it does |
+|---|---|
+| `new_port.sh <modid> <jar>` | starts a port in `ports/<modid>` with a list of everything in the mod |
+| `ledger.sh <modid> next` | what to build next |
+| `api.sh find <word>` | finds the loader API for a word or Java method |
+| `test.sh deploy <modid>` | builds it and runs it on a test server |
+| `coverage.sh all <modid>` | what the port still lacks |
+| `audit.sh <modid>` | code that bypasses the loader's names, tags and registries |
+| `gates.sh <modid>` | every check a finished port has to pass |
+| `doctor.sh` | checks the setup |
+
+No game or mod assets are included, they come from jars you own.
 
 ## License
 
-Licensed under either of [Apache License, Version 2.0](LICENSE-APACHE) or [MIT license](LICENSE-MIT) at your
-option.
+MIT or Apache 2.0, at your option.
